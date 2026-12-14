@@ -42,7 +42,13 @@ function Get-RelativeFile([string]$Root) {
     [Array]::Sort($paths, [StringComparer]::Ordinal)
     return , $paths
 }
-function Get-Hash([string]$Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
+function Get-Hash([string]$Path) {
+    # .NET instead of Get-FileHash, which is missing when Windows PowerShell inherits PowerShell 7's module path.
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    $stream = [System.IO.File]::OpenRead($Path)
+    try { ([System.BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '').ToLowerInvariant() }
+    finally { $stream.Dispose(); $sha.Dispose() }
+}
 function Stop-Refused([string]$Reason) {
     Write-Host "refused: $Reason"
     $changes | ForEach-Object { Write-Host "  $_" }
