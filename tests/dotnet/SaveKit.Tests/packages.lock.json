@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net8.0": {
+      "Newtonsoft.Json": {
+        "type": "Transitive",
+        "resolved": "13.0.3",
+        "contentHash": "HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ=="
+      },
+      "System.Collections.Immutable": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "SCVN65XTARHOwxFBkq4YSLdCk4ExJ57rvjW0Mmr5z7huEU/ynYWbvomnhh5XInuoFHMdXIGDLVvKR4CllH2mHw=="
+      },
+      "System.Formats.Nrbf": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "mGUbKpfnAW1AGKgEbC2IWaNLLuUSbB01Jep8RgpLhAliIHONVG8rLPpATrZQEpto3p2swJKZ2/r3dhQWD/fuhw==",
+        "dependencies": {
+          "System.Reflection.Metadata": "10.0.16"
+        }
+      },
+      "System.Reflection.Metadata": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "HECdwQXjBwJ/Djqb5gS3luoEsVSvGRmDadv3zJktuwn4nYod9r2xpjUls/tnQjOAQ/oQzepzGTMtlc4f0tKifQ==",
+        "dependencies": {
+          "System.Collections.Immutable": "10.0.16"
+        }
+      },
+      "savekit": {
+        "type": "Project",
+        "dependencies": {
+          "Newtonsoft.Json": "[13.0.3, )",
+          "System.Formats.Nrbf": "[10.0.16, )"
+        }
+      }
+    }
+  }
+}

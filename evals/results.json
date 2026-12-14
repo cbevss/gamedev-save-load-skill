@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-14",
+  "setup": "Each task was answered once by a fresh Claude Sonnet agent with the skill and once without it; a separate Claude Sonnet agent graded both answers against the rubric without knowing which was which. Activation was tested by asking an agent to pick from the descriptions of all 30 skills in this family. These are single runs, made inside a Claude Code session rather than with `claude plugin eval`, and the skill received small corrections afterwards.",
+  "activation": {
+    "correct": 12,
+    "total": 12,
+    "misses": []
+  },
+  "tasks": [
+    {
+      "id": "unity-binaryformatter-exit",
+      "items": 8,
+      "without": 4,
+      "with": 8,
+      "grades": {
+        "without": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        "with": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "zero-byte-saves",
+      "items": 8,
+      "without": 8,
+      "with": 8,
+      "grades": {
+        "without": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "with": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "godot-shared-saves",
+      "items": 8,
+      "without": 6,
+      "with": 7,
+      "grades": {
+        "without": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "with": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "unreal-checkpoint-hitch-cloud",
+      "items": 8,
+      "without": 6,
+      "with": 8,
+      "grades": {
+        "without": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "with": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}

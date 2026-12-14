@@ -1,0 +1,23 @@
+name: Incorrect or outdated guidance
+description: The skill gives wrong, outdated or misleading technical advice
+labels: [accuracy]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: File and section
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Engine or library version
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong, and what is correct
+      description: Link primary documentation if you can.
+    validations:
+      required: true

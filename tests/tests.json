@@ -1,0 +1,16 @@
+[
+  {
+    "name": "savekit unit, crash simulation and fault-injection tests (dotnet)",
+    "cmd": [
+      "dotnet",
+      "run",
+      "--project",
+      "tests/dotnet/SaveKit.Tests",
+      "-c",
+      "Release"
+    ],
+    "requires": [
+      "dotnet"
+    ]
+  }
+]

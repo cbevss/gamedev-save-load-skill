@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+node_modules/
+target/
+bin/
+obj/
+*.exe
+*.obj
+*.pdb
+.DS_Store
+Thumbs.db

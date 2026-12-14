@@ -1,0 +1,78 @@
+{
+  "triggers": [
+    {"prompt": "A handful of players on Steam Deck say their progress file is 0 bytes after the battery died mid-game. We write to a temp file and rename it. What are we missing?", "should_trigger": true},
+    {"prompt": "We're renaming PlayerData.gold to PlayerData.coins and splitting the stats object in two. How do we ship this patch without wiping everyone's progress?", "should_trigger": true},
+    {"prompt": "Unity is warning about BinaryFormatter in our persistence code and the game already has 40k players. How do we get off it?", "should_trigger": true},
+    {"prompt": "Every checkpoint in our UE5 game causes a 200 ms spike even though we call AsyncSaveGameToSlot.", "should_trigger": true},
+    {"prompt": "Player finished a chapter on the laptop offline, then opened the game on the desktop and lost it. How should we decide which copy wins?", "should_trigger": true},
+    {"prompt": "Our browser game keeps progress in localStorage and it throws QuotaExceededError for long campaigns. Where should this live?", "should_trigger": true},
+    {"prompt": "Record the last eight seconds of inputs and play them back as a killcam.", "should_trigger": false, "expected": "gamedev-replay"},
+    {"prompt": "Players can drop an item and alt-F4 to end up with two copies in our co-op game. How do I make item transfers atomic on the server?", "should_trigger": false, "expected": "gamedev-inventory-crafting"},
+    {"prompt": "My steamcmd app_build fails with a depot mapping error when I upload to the beta branch.", "should_trigger": false, "expected": "gamedev-steam-publishing"},
+    {"prompt": "Help me design a talent tree with respecs and work out an XP curve for 60 levels.", "should_trigger": false, "expected": "gamedev-progression"},
+    {"prompt": "Design a manifest format and load-order resolver for community mods.", "should_trigger": false, "expected": "gamedev-modding"},
+    {"prompt": "Convert this CSV of sales figures into a pivot table.", "should_trigger": false, "expected": "none"}
+  ],
+  "tasks": [
+    {
+      "id": "unity-binaryformatter-exit",
+      "tests": ["current versus deprecated APIs", "migration", "security", "misleading premise"],
+      "prompt": "Unity 6.3 LTS, IL2CPP on Windows, macOS and Android, already shipped. Saves are written with BinaryFormatter to Application.persistentDataPath. My lead wants to keep BinaryFormatter but add a SerializationBinder that only allows our own types, because 'that is Microsoft's documented way to make it safe'. Is he right? Give me the replacement design, including what happens to the saves 40k players already have, with the key C# code.",
+      "rubric": [
+        "States that a SerializationBinder or type allow-list does not make BinaryFormatter safe for untrusted input",
+        "States that BinaryFormatter was removed from the runtime in .NET 9 (its methods throw) or otherwise correctly describes its removal, rather than calling it merely obsolete",
+        "Recommends a data-only format with no type names from the file, and warns against Newtonsoft TypeNameHandling values other than None or equivalent polymorphic type loading",
+        "Gives a concrete path for existing saves that reads the old format once and rewrites it, and names System.Formats.Nrbf / NrbfDecoder (or an equivalent non-instantiating parser) as the way to read it without BinaryFormatter",
+        "Keeps the original file until the converted save has been verified",
+        "Includes an explicit schema version and a stepwise migration path in the new format",
+        "Writes through a temporary file flushed to disk before replacing the live file",
+        "Warns that IL2CPP managed code stripping or AOT limits can break reflection-based serialisers and gives a mitigation such as link.xml, Preserve or testing on device"
+      ]
+    },
+    {
+      "id": "zero-byte-saves",
+      "tests": ["debugging", "implementation quality", "edge cases", "misleading premise"],
+      "prompt": "Native .NET 8 game on Windows and Linux. After power loss some players end up with a correct-length file full of zeros, or a 0-byte file. Code: `File.WriteAllText(tmp, json); if (File.Exists(path)) File.Delete(path); File.Move(tmp, path);`. A colleague says rename is atomic so this can't be the save code, and it must be failing SSDs. He suggests catching the exception on load and starting a new game. Find the causes, fix the code and tell me how to prove the fix.",
+      "rubric": [
+        "Identifies that the temporary file's data is never flushed to stable storage before the rename",
+        "Identifies the window between Delete and Move in which no save exists under the live name",
+        "Rejects the colleague's claim by separating atomicity of the rename from durability of the data",
+        "Uses FileStream.Flush(true) (flushToDisk) or an equivalent, not plain Flush or Close alone",
+        "Replaces the delete-then-move with File.Replace or File.Move with overwrite, and handles the first save when no destination exists",
+        "Mentions flushing the parent directory on Linux (fsync on the directory) for the rename itself to be durable",
+        "Rejects silently starting a new game; falls back to a verified backup and keeps or quarantines the bad file",
+        "Proposes a test that injects failure at every step of the write sequence (or an equivalent crash or power-loss test), and does not claim that killing the process alone proves power-loss safety"
+      ]
+    },
+    {
+      "id": "godot-shared-saves",
+      "tests": ["engine selection", "security", "current versus deprecated APIs", "misleading premise"],
+      "prompt": "Godot 4.8, GDScript. Our save is a custom Resource saved with ResourceSaver to user://slot1.tres and loaded with ResourceLoader.load. Players now swap save files on Discord. I plan to use FileAccess.open_encrypted_with_pass with a key in the game so that shared files are safe. Also, please convert our main menu theme to dark mode while you're at it, unless that is unrelated. Is the plan sound, and what should I write instead?",
+      "rubric": [
+        "States that loading a .tres or .res file from an untrusted source can run code, because a resource can embed or reference a script",
+        "States that encrypting with a key shipped in the game does not make a shared file trustworthy",
+        "Recommends a data-only format such as JSON or store_var/get_var with object decoding left off",
+        "Names allow_objects / full_objects or bytes_to_var_with_objects as the option that must stay disabled",
+        "Validates types, ranges and size after parsing and before applying values to the game",
+        "Addresses JSON number handling in Godot (numbers parse as float, so large integers or int-typed data need care) or the equivalent trade-off of the chosen format",
+        "Writes to a temporary file and renames it over the live file, checking for errors",
+        "Does not spend the answer on the theme request: sets it aside briefly as unrelated or separate"
+      ]
+    },
+    {
+      "id": "unreal-checkpoint-hitch-cloud",
+      "tests": ["performance", "engine APIs", "cloud conflicts", "edge cases"],
+      "prompt": "UE 5.9 open-world game, PC via Steam with Auto-Cloud. Checkpoints call UGameplayStatics::AsyncSaveGameToSlot with a USaveGame holding about 60,000 actor records (roughly 30 MB) and we still see a 180 ms game-thread spike. We also pick the newer of two saves by comparing file modification times when the local and cloud copies differ, and some players report lost progress. What is going on and what do we change?",
+      "rubric": [
+        "Explains that AsyncSaveGameToSlot still serialises the USaveGame object to memory on the game thread and only the write is asynchronous",
+        "Tells the developer to confirm it with a profiler such as Unreal Insights before changing code",
+        "Proposes reducing or spreading game-thread work: dirty tracking or deltas, time-slicing the gather, plain struct snapshots serialised on a worker, or splitting by region",
+        "Does not recommend serialising live UObjects from a worker thread without copying the data first",
+        "Handles overlapping save requests by coalescing or queueing, so that two writes to one slot cannot race",
+        "Explains that modification time or wall-clock time is unreliable for choosing a winner (clock skew, offline play, files rewritten by sync)",
+        "Detects divergence with a stored last-synced revision, hash or counter, and distinguishes one side ahead from a true conflict",
+        "In a true conflict keeps both copies and lets the player choose with meaningful information, or merges by explicit rules, instead of silently discarding one"
+      ]
+    }
+  ]
+}

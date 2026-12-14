@@ -1,0 +1,18 @@
+name: Wrong activation
+description: Claude loaded the skill when it should not have, or did not load it when it should
+labels: [activation]
+body:
+  - type: textarea
+    id: prompt
+    attributes:
+      label: Prompt
+      description: Remove anything private.
+    validations:
+      required: true
+  - type: dropdown
+    id: expected
+    attributes:
+      label: Expected
+      options: [The skill should load, The skill should not load, Another skill should load]
+    validations:
+      required: true
